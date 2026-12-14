@@ -55,7 +55,9 @@ BOX_POSITION = [];   % [x y width height] in pixels, e.g. [100 120 80 80]
 %          <name>_motionCorrected_shifts.mat  - shifts per frame + settings
 %          <name>_motionCorrection.png / .fig - summary figure
 % Functions needed: folder motionCorrect_functions (next to this script)
-% Last modified: 14/12/2026 - created; figure name no longer dated
+% Last modified: 14/12/2026 - read-back check after saving; TIF writer fixed
+%                so ImageJ no longer shows scrambled frames (see writeTifStack.m)
+%                14/12/2026 - created; figure name no longer dated
 % =========================================
 
 scriptFolder = fileparts(mfilename('fullpath'));
@@ -151,6 +153,15 @@ end
 tic;
 writeTifStack(outTif, corrected, tifInfo);
 fprintf('  Saved %s (%.1f s)\n', outTif, toc);
+
+% read-back check: first, middle and last frame must come back identical
+checkFrames = unique([1, round(nFrames / 2), nFrames]);
+for iCheck = checkFrames
+    if ~isequal(imread(outTif, iCheck), corrected(:, :, iCheck))
+        error('Read-back check FAILED: frame %d of %s differs from what was written.', iCheck, outTif);
+    end
+end
+fprintf('  Read-back check passed (frames %s)\n', mat2str(checkFrames));
 
 motionCorrection = struct( ...
     'sourceTif', TIF_FILE, 'outputTif', outTif, ...

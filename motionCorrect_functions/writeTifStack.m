@@ -11,7 +11,14 @@ function writeTifStack(outFile, stack, tifInfo)
 %          stack   - rows x cols x nFrames, integer or single class
 %          tifInfo - struct from readTifStack (fields may be empty)
 % Outputs: none (file written)
-% Last modified: 14/12/2026 - created
+% Last modified: 14/12/2026 - drop "images=N" from the copied ImageJ
+%                description. With it, ImageJ assumes all frames are stored
+%                in one contiguous block and reads straight through the
+%                per-frame TIFF headers MATLAB writes between frames, so each
+%                frame comes out progressively offset (looked scrambled into
+%                blocks). Without it ImageJ reads frame by frame (correct),
+%                the same format extractLeicaMPLifSequences writes.
+%                14/12/2026 - created
 % =========================================
 
 % ---- input validation ---------------------------------------------------
@@ -49,14 +56,19 @@ if ~isempty(tifInfo.ResolutionUnit), tagStruct.ResolutionUnit = tifInfo.Resoluti
 nBytes = numel(stack) * bytesPerValue;
 if nBytes > 3.9e9, writeMode = 'w8'; else, writeMode = 'w'; end
 
+% ImageJ description without "images=N" (see Last modified above): keeps
+% frames/unit/finterval etc. so calibration is unchanged
+imagejDescription = char(tifInfo.ImageDescription);
+imagejDescription = regexprep(imagejDescription, '(^|\n)images=\d+', '');
+
 tiffObj = Tiff(outFile, writeMode);
 cleanupTiff = onCleanup(@() close(tiffObj));
 nFrames = size(stack, 3);
 for iFrame = 1:nFrames
     pageTags = tagStruct;
-    if iFrame == 1 && ~isempty(tifInfo.ImageDescription)
+    if iFrame == 1 && ~isempty(imagejDescription)
         % ImageJ only reads the description on the first page
-        pageTags.ImageDescription = tifInfo.ImageDescription;
+        pageTags.ImageDescription = imagejDescription;
     end
     setTag(tiffObj, pageTags);
     write(tiffObj, stack(:, :, iFrame));
