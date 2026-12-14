@@ -53,9 +53,9 @@ BOX_POSITION = [];   % [x y width height] in pixels, e.g. [100 120 80 80]
 %          <name>_motionCorrected.tif         - corrected movie, same class
 %                                               and calibration as the input
 %          <name>_motionCorrected_shifts.mat  - shifts per frame + settings
-%          <name>_motionCorrection_YYYYMMDD.png / .fig - summary figure
+%          <name>_motionCorrection.png / .fig - summary figure
 % Functions needed: folder motionCorrect_functions (next to this script)
-% Last modified: 14/12/2026 - created
+% Last modified: 14/12/2026 - created; figure name no longer dated
 % =========================================
 
 scriptFolder = fileparts(mfilename('fullpath'));
@@ -76,7 +76,7 @@ end
 
 outTif    = fullfile(tifFolder, [baseName '_motionCorrected.tif']);
 outShifts = fullfile(tifFolder, [baseName '_motionCorrected_shifts.mat']);
-outFig    = fullfile(tifFolder, [baseName '_motionCorrection_' datestr(now, 'yyyymmdd')]); %#ok<TNOW1,DATST>
+outFig    = fullfile(tifFolder, [baseName '_motionCorrection']);   % no date in names (version control)
 if isfile(outTif)
     if usejava('desktop')
         answer = questdlg(sprintf('%s already exists. Overwrite it?', [baseName '_motionCorrected.tif']), ...

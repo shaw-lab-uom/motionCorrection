@@ -73,7 +73,7 @@ motionCorrect_functions/
 |---|---|
 | `<name>_motionCorrected.tif` | Corrected movie. Same size, bit depth and calibration (ImageJ description incl. frame interval, X/Y resolution) as the input, so ImageJ and MAPS read the same pixel size and frame rate |
 | `<name>_motionCorrected_shifts.mat` | Struct `motionCorrection`: `shiftX_px`, `shiftY_px` (how far the content moved in each frame; the correction moved it back by −shift), `boxPos_xywh`, `peakCorr`, `corrBefore`, `corrAfter`, all settings, source/output paths |
-| `<name>_motionCorrection_YYYYMMDD.png` / `.fig` | Summary figure: reference + box, mean image before/after, box zoom before/after, X/Y shift per frame, correlation per frame before/after |
+| `<name>_motionCorrection.png` / `.fig` | Summary figure: reference + box, mean image before/after, box zoom before/after, X/Y shift per frame, correlation per frame before/after |
 
 If `<name>_motionCorrected.tif` already exists, the script asks before overwriting it.
 
